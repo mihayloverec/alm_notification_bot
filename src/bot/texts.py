@@ -79,6 +79,41 @@ NO_ACTIVE_TOURNAMENTS_ADMIN = "Сейчас нет активных турнир
 # Бан игрока — что видит сам игрок
 BANNED_NOTICE = "Вы заблокированы администратором."
 
+# Вопросы по регламенту
+BTN_RULES = "⚖️ Вопрос по регламенту"
+RULES_UNAVAILABLE = "Ответы по регламенту временно недоступны."
+RULES_ENTER_QUESTION = (
+    "Задайте вопрос по регламенту одним сообщением.\n\n"
+    "Например: «Какой штраф за опоздание на игру?»"
+)
+RULES_TEXT_EXPECTED = "Пришлите вопрос текстом:"
+RULES_TOO_LONG = "Вопрос слишком длинный (максимум {limit} символов). Сформулируйте короче:"
+RULES_BUSY = "⏳ Ещё отвечаю на предыдущий вопрос. Подождите немного."
+RULES_SEARCHING = "🔎 Смотрю регламент…"
+RULES_FAILED = "⚠️ Не удалось получить ответ. Попробуйте позже."
+
+# Регламент (только админ)
+BTN_ADMIN_REGULATION = "⚖️ Регламент"
+BTN_REGULATION_REFRESH = "🔄 Обновить регламент"
+REGULATION_STATUS = (
+    "⚖️ Регламент загружен.\n\n"
+    "Обновлён: <b>{when}</b> ({tz})\n"
+    "Символов: <b>{chars}</b>\n\n"
+    "Раз в неделю обновляется сам."
+)
+REGULATION_NOT_LOADED = "⚖️ Регламент ещё не загружен."
+REGULATION_WARN_NO_KEY = "\n\n⚠️ Не задан OPENCODE_API_KEY — бот не сможет отвечать."
+REGULATION_LOADING = "⏳ Загружаю регламент…"
+REGULATION_UPDATED = "✅ Обновлено."
+REGULATION_FAILED = "❌ Не обновлено: {error}"
+REGULATION_ERR_NO_DOC_ID = "не задан GOOGLE_DOC_ID."
+REGULATION_ERR_NO_ACCESS = (
+    "Google не отдал документ. Проверьте GOOGLE_DOC_ID и доступ "
+    "«Все, у кого есть ссылка»."
+)
+REGULATION_ERR_NETWORK = "нет связи с Google ({error}). Попробуйте позже."
+REGULATION_ERR_EMPTY = "документ пустой."
+
 # Обращения (пользователь)
 BTN_INQUIRY_SK = "📨 Обратиться в СК"
 BTN_INQUIRY_DK = "📨 Обратиться в ДК"

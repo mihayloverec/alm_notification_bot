@@ -16,10 +16,11 @@ from bot.repositories import (
     TournamentsRepo,
     UsersRepo,
 )
+from bot.services.regulation import RegulationService
 
 
 class DepsMiddleware(BaseMiddleware):
-    """Injects config and repositories into handler kwargs."""
+    """Injects config, repositories and services into handler kwargs."""
 
     def __init__(
         self,
@@ -31,6 +32,7 @@ class DepsMiddleware(BaseMiddleware):
         organizers_repo: OrganizersRepo,
         menu_buttons_repo: MenuButtonsRepo,
         greetings_repo: GreetingsRepo,
+        regulation: RegulationService,
     ) -> None:
         self._config = config
         self._users_repo = users_repo
@@ -40,6 +42,7 @@ class DepsMiddleware(BaseMiddleware):
         self._organizers_repo = organizers_repo
         self._menu_buttons_repo = menu_buttons_repo
         self._greetings_repo = greetings_repo
+        self._regulation = regulation
 
     async def __call__(
         self,
@@ -55,4 +58,5 @@ class DepsMiddleware(BaseMiddleware):
         data["organizers_repo"] = self._organizers_repo
         data["menu_buttons_repo"] = self._menu_buttons_repo
         data["greetings_repo"] = self._greetings_repo
+        data["regulation"] = self._regulation
         return await handler(event, data)

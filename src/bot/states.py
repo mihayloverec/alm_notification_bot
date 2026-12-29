@@ -41,6 +41,10 @@ class Inquiry(StatesGroup):
     waiting_for_confirm = State()
 
 
+class AskRules(StatesGroup):
+    waiting_for_question = State()
+
+
 class InquiryReply(StatesGroup):
     waiting_for_message = State()
 

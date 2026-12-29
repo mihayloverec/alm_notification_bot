@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 
+import aiohttp
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
@@ -20,11 +21,13 @@ from bot.repositories import (
     InquiryRecipientsRepo,
     MenuButtonsRepo,
     OrganizersRepo,
+    RegulationRepo,
     SubscriptionsRepo,
     TournamentsRepo,
     UsersRepo,
 )
 from bot.services.greetings import GreetingScheduler
+from bot.services.regulation import RegulationService
 
 
 def setup_logging(level: str) -> None:
@@ -49,6 +52,8 @@ async def main() -> None:
     organizers_repo = OrganizersRepo(conn)
     menu_buttons_repo = MenuButtonsRepo(conn)
     greetings_repo = GreetingsRepo(conn)
+    http = aiohttp.ClientSession()
+    regulation = RegulationService(RegulationRepo(conn), http, config)
 
     bot = Bot(
         token=config.bot_token,
@@ -65,6 +70,7 @@ async def main() -> None:
         organizers_repo=organizers_repo,
         menu_buttons_repo=menu_buttons_repo,
         greetings_repo=greetings_repo,
+        regulation=regulation,
     )
     dp.message.middleware(deps)
     dp.callback_query.middleware(deps)
@@ -83,13 +89,17 @@ async def main() -> None:
     log.info("starting bot, admins=%s", sorted(config.admin_ids))
     scheduler = GreetingScheduler(bot, greetings_repo, users_repo)
     scheduler_task = asyncio.create_task(scheduler.run())
+    regulation_task = asyncio.create_task(regulation.run())
     try:
         await dp.start_polling(bot, handle_signals=True)
     finally:
         # Даём закончить текущую отправку: docker stop ждёт 10 секунд.
         scheduler.stop()
+        regulation_task.cancel()
         await asyncio.wait([scheduler_task], timeout=7)
         scheduler_task.cancel()
+        await asyncio.wait([regulation_task], timeout=1)
+        await http.close()
         await conn.close()
         await bot.session.close()
 

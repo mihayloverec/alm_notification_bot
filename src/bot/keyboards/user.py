@@ -14,6 +14,7 @@ def main_menu(
     kb = InlineKeyboardBuilder()
     kb.button(text=texts.BTN_TOURNAMENTS, callback_data=MenuCB(action="tournaments"))
     kb.button(text=texts.BTN_MY_SUBS, callback_data=MenuCB(action="my_subs"))
+    kb.button(text=texts.BTN_RULES, callback_data=MenuCB(action="rules"))
     kb.button(text=texts.BTN_INQUIRY_SK, callback_data=InquiryUserCB(action="start", type="sk"))
     kb.button(text=texts.BTN_INQUIRY_DK, callback_data=InquiryUserCB(action="start", type="dk"))
     # Кастомные URL-кнопки, каждая отдельным рядом
@@ -22,7 +23,7 @@ def main_menu(
     if elevated:
         kb.button(text="🛠 Меню админа/организатора", callback_data=MenuCB(action="admin"))
     # 2 турнирные кнопки в одном ряду, дальше каждая в свой ряд
-    rows = [2] + [1, 1] + [1] * len(custom_buttons) + ([1] if elevated else [])
+    rows = [2] + [1, 1, 1] + [1] * len(custom_buttons) + ([1] if elevated else [])
     kb.adjust(*rows)
     return kb.as_markup()
 

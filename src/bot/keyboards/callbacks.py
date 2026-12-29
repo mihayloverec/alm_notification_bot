@@ -2,7 +2,7 @@ from aiogram.filters.callback_data import CallbackData
 
 
 class MenuCB(CallbackData, prefix="menu"):
-    action: str  # "tournaments" | "my_subs" | "admin" | "main"
+    action: str  # "tournaments" | "my_subs" | "rules" | "admin" | "main"
 
 
 class TournamentCB(CallbackData, prefix="t"):

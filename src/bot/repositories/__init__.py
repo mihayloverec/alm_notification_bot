@@ -7,6 +7,7 @@ from .inquiry_recipients import (
 )
 from .menu_buttons import MenuButton, MenuButtonsRepo
 from .organizers import OrganizersRepo
+from .regulation import Regulation, RegulationRepo
 from .subscriptions import SubscriptionsRepo
 from .tournaments import Tournament, TournamentsRepo
 from .users import User, UsersRepo
@@ -21,6 +22,8 @@ __all__ = [
     "MenuButton",
     "MenuButtonsRepo",
     "OrganizersRepo",
+    "Regulation",
+    "RegulationRepo",
     "SubscriptionsRepo",
     "Tournament",
     "TournamentsRepo",

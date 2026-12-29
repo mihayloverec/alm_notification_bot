@@ -6,6 +6,9 @@ from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 
+DEFAULT_OPENCODE_BASE_URL = "https://opencode.ai/inference/go/openai/v1"
+DEFAULT_OPENCODE_MODEL = "deepseek-v4.1-flash"
+
 
 @dataclass(frozen=True)
 class Config:
@@ -14,6 +17,11 @@ class Config:
     db_path: str
     log_level: str
     timezone: ZoneInfo
+    # Вопросы по регламенту. Без ключа или документа раздел просто недоступен.
+    google_doc_id: str = ""
+    opencode_api_key: str = ""
+    opencode_base_url: str = DEFAULT_OPENCODE_BASE_URL
+    opencode_model: str = DEFAULT_OPENCODE_MODEL
 
     def is_admin(self, user_id: int) -> bool:
         return user_id in self.admin_ids
@@ -53,4 +61,10 @@ def load_config() -> Config:
         db_path=db_path,
         log_level=log_level,
         timezone=timezone,
+        google_doc_id=os.getenv("GOOGLE_DOC_ID", "").strip(),
+        opencode_api_key=os.getenv("OPENCODE_API_KEY", "").strip(),
+        opencode_base_url=(
+            os.getenv("OPENCODE_BASE_URL", "").strip() or DEFAULT_OPENCODE_BASE_URL
+        ).rstrip("/"),
+        opencode_model=os.getenv("OPENCODE_MODEL", "").strip() or DEFAULT_OPENCODE_MODEL,
     )

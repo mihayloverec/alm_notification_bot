@@ -7,9 +7,11 @@ from . import (
     admin_menu_buttons,
     admin_organizers,
     admin_players,
+    admin_regulation,
     broadcast,
     common,
     inquiry,
+    rules,
     user,
 )
 
@@ -22,6 +24,8 @@ def register_all(dp: Dispatcher) -> None:
     dp.include_router(admin_menu_buttons.router)
     dp.include_router(admin_organizers.router)
     dp.include_router(admin_players.router)
+    dp.include_router(admin_regulation.router)
     dp.include_router(admin.router)
     dp.include_router(inquiry.router)
+    dp.include_router(rules.router)
     dp.include_router(user.router)

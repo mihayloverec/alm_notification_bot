@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import aiosqlite
 
-CURRENT_SCHEMA_VERSION = 5
+CURRENT_SCHEMA_VERSION = 6
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -83,6 +83,12 @@ CREATE TABLE IF NOT EXISTS greetings (
 
 CREATE INDEX IF NOT EXISTS idx_greetings_status_next_attempt
     ON greetings(status, next_attempt_at);
+
+CREATE TABLE IF NOT EXISTS regulation (
+    id         INTEGER PRIMARY KEY CHECK (id = 1),
+    text       TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 """
 
 
@@ -126,6 +132,10 @@ async def _migrate(conn: aiosqlite.Connection) -> None:
     if version < 5:
         # v5: greetings table — CREATE TABLE IF NOT EXISTS in SCHEMA handles it.
         await conn.execute("PRAGMA user_version = 5")
+
+    if version < 6:
+        # v6: regulation table — CREATE TABLE IF NOT EXISTS in SCHEMA handles it.
+        await conn.execute("PRAGMA user_version = 6")
 
 
 async def _add_column_if_missing(

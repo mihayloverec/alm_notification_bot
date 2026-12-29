@@ -29,7 +29,19 @@ def admin_menu() -> InlineKeyboardMarkup:
     kb.button(text=texts.BTN_ADMIN_INQUIRY, callback_data=AdminCB(action="inquiry"))
     kb.button(text=texts.BTN_ADMIN_ORGANIZERS, callback_data=AdminCB(action="organizers"))
     kb.button(text=texts.BTN_ADMIN_MENU_BUTTONS, callback_data=AdminCB(action="menu_buttons"))
+    kb.button(text=texts.BTN_ADMIN_REGULATION, callback_data=AdminCB(action="regulation"))
     kb.button(text=texts.BACK, callback_data=MenuCB(action="main"))
+    kb.adjust(1)
+    return kb.as_markup()
+
+
+def regulation_card() -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.button(
+        text=texts.BTN_REGULATION_REFRESH,
+        callback_data=AdminCB(action="regulation_refresh"),
+    )
+    kb.button(text=texts.BACK, callback_data=MenuCB(action="admin"))
     kb.adjust(1)
     return kb.as_markup()
 
