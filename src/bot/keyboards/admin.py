@@ -7,6 +7,7 @@ from bot.keyboards.callbacks import (
     AdminCB,
     BroadcastBtnCB,
     BroadcastCB,
+    GreetingCB,
     InquiryAdminCB,
     MenuBtnCB,
     MenuCB,
@@ -23,6 +24,7 @@ def admin_menu() -> InlineKeyboardMarkup:
     kb.button(text=texts.BTN_ADMIN_ADD, callback_data=AdminCB(action="add"))
     kb.button(text=texts.BTN_ADMIN_MANAGE, callback_data=AdminCB(action="manage"))
     kb.button(text=texts.BTN_ADMIN_BROADCAST, callback_data=AdminCB(action="broadcast"))
+    kb.button(text=texts.BTN_ADMIN_GREETINGS, callback_data=AdminCB(action="greetings"))
     kb.button(text=texts.BTN_ADMIN_PLAYERS, callback_data=AdminCB(action="players"))
     kb.button(text=texts.BTN_ADMIN_INQUIRY, callback_data=AdminCB(action="inquiry"))
     kb.button(text=texts.BTN_ADMIN_ORGANIZERS, callback_data=AdminCB(action="organizers"))
@@ -188,6 +190,11 @@ def player_card(u: User, *, is_admin: bool = True) -> InlineKeyboardMarkup:
             text=texts.BTN_PLAYER_SUBS,
             callback_data=PlayerCB(action="subs", user_id=u.user_id),
         )
+        if not u.is_banned:
+            kb.button(
+                text=texts.BTN_PLAYER_GREET,
+                callback_data=GreetingCB(action="pick", user_id=u.user_id),
+            )
     kb.button(text=texts.BACK, callback_data=PlayersCB(action="list", page=0))
     kb.adjust(1)
     return kb.as_markup()

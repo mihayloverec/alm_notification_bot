@@ -61,6 +61,15 @@ class BroadcastBtnCB(CallbackData, prefix="bcb"):
     action: str  # "add" | "reset"
 
 
+class GreetingCB(CallbackData, prefix="gr"):
+    # список: "list" | "view" | "show" | "del" | "del_yes"
+    # мастер: "new" | "page" | "pick" | "photos_done" | "no_link" | "save" | "again" | "cancel"
+    action: str
+    id: int = 0
+    user_id: int = 0
+    page: int = 0
+
+
 class InquiryReplyCB(CallbackData, prefix="irep"):
     sender_id: int
     type: str = ""

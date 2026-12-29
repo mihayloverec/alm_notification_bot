@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import aiosqlite
 
-CURRENT_SCHEMA_VERSION = 4
+CURRENT_SCHEMA_VERSION = 5
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -64,12 +64,33 @@ CREATE TABLE IF NOT EXISTS menu_buttons (
 
 CREATE INDEX IF NOT EXISTS idx_menu_buttons_sort_order
     ON menu_buttons(sort_order);
+
+CREATE TABLE IF NOT EXISTS greetings (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id         INTEGER NOT NULL,
+    created_by      INTEGER NOT NULL,
+    text            TEXT NOT NULL,
+    photos          TEXT NOT NULL DEFAULT '[]',
+    link            TEXT,
+    send_at         TEXT NOT NULL,
+    next_attempt_at TEXT NOT NULL,
+    attempts        INTEGER NOT NULL DEFAULT 0,
+    status          TEXT NOT NULL DEFAULT 'pending',
+    error           TEXT,
+    created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_greetings_status_next_attempt
+    ON greetings(status, next_attempt_at);
 """
 
 
 async def connect(db_path: str) -> aiosqlite.Connection:
     conn = await aiosqlite.connect(db_path)
     conn.row_factory = aiosqlite.Row
+    # Встроенный LOWER() в SQLite не меняет регистр кириллицы.
+    await conn.create_function("PY_LOWER", 1, str.lower, deterministic=True)
     await conn.execute("PRAGMA foreign_keys = ON")
     await conn.executescript(SCHEMA)
     await _migrate(conn)
@@ -101,6 +122,10 @@ async def _migrate(conn: aiosqlite.Connection) -> None:
     if version < 4:
         # v4: menu_buttons table — CREATE TABLE IF NOT EXISTS in SCHEMA handles it.
         await conn.execute("PRAGMA user_version = 4")
+
+    if version < 5:
+        # v5: greetings table — CREATE TABLE IF NOT EXISTS in SCHEMA handles it.
+        await conn.execute("PRAGMA user_version = 5")
 
 
 async def _add_column_if_missing(

@@ -16,6 +16,7 @@ from bot.handlers import register_all
 from bot.middlewares.ban_check import BanCheckMiddleware
 from bot.middlewares.deps import DepsMiddleware
 from bot.repositories import (
+    GreetingsRepo,
     InquiryRecipientsRepo,
     MenuButtonsRepo,
     OrganizersRepo,
@@ -23,6 +24,7 @@ from bot.repositories import (
     TournamentsRepo,
     UsersRepo,
 )
+from bot.services.greetings import GreetingScheduler
 
 
 def setup_logging(level: str) -> None:
@@ -46,6 +48,7 @@ async def main() -> None:
     inquiry_recipients_repo = InquiryRecipientsRepo(conn)
     organizers_repo = OrganizersRepo(conn)
     menu_buttons_repo = MenuButtonsRepo(conn)
+    greetings_repo = GreetingsRepo(conn)
 
     bot = Bot(
         token=config.bot_token,
@@ -61,6 +64,7 @@ async def main() -> None:
         inquiry_recipients_repo=inquiry_recipients_repo,
         organizers_repo=organizers_repo,
         menu_buttons_repo=menu_buttons_repo,
+        greetings_repo=greetings_repo,
     )
     dp.message.middleware(deps)
     dp.callback_query.middleware(deps)
@@ -77,9 +81,15 @@ async def main() -> None:
     ])
 
     log.info("starting bot, admins=%s", sorted(config.admin_ids))
+    scheduler = GreetingScheduler(bot, greetings_repo, users_repo)
+    scheduler_task = asyncio.create_task(scheduler.run())
     try:
         await dp.start_polling(bot, handle_signals=True)
     finally:
+        # Даём закончить текущую отправку: docker stop ждёт 10 секунд.
+        scheduler.stop()
+        await asyncio.wait([scheduler_task], timeout=7)
+        scheduler_task.cancel()
         await conn.close()
         await bot.session.close()
 

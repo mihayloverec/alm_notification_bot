@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import html
 import logging
 
 from aiogram import Bot, F, Router
@@ -82,6 +83,15 @@ async def receive_broadcast_message(
     state: FSMContext,
     users_repo: UsersRepo,
 ) -> None:
+    caption_length = broadcast_service.caption_overflow(message.caption)
+    if caption_length is not None:
+        await message.answer(
+            texts.BROADCAST_CAPTION_TOO_LONG.format(
+                length=caption_length, limit=broadcast_service.CAPTION_LIMIT
+            )
+        )
+        return
+
     data = await state.get_data()
     tournament_id: int | None = data.get("tournament_id")
     recipients = await broadcast_service.get_recipients(users_repo, tournament_id)
@@ -235,14 +245,20 @@ async def _run_and_report(
             source_message_id=source_message_id,
             reply_markup=reply_markup,
         )
-        await bot.send_message(
-            report_to,
-            texts.BROADCAST_REPORT.format(
+        if result.aborted_reason:
+            report = texts.BROADCAST_REPORT_ABORTED.format(
+                reason=html.escape(result.aborted_reason),
                 sent=result.sent,
                 blocked=result.blocked,
                 errors=result.errors,
-            ),
-        )
+            )
+        else:
+            report = texts.BROADCAST_REPORT.format(
+                sent=result.sent,
+                blocked=result.blocked,
+                errors=result.errors,
+            )
+        await bot.send_message(report_to, report)
     except Exception:
         log.exception("broadcast task failed")
         try:

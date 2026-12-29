@@ -108,8 +108,8 @@ class UsersRepo:
         sql = (
             "SELECT user_id, username, first_name, is_blocked, is_banned, created_at "
             "FROM users "
-            "WHERE LOWER(IFNULL(username, '')) LIKE ? "
-            "   OR LOWER(IFNULL(first_name, '')) LIKE ?"
+            "WHERE PY_LOWER(IFNULL(username, '')) LIKE ? "
+            "   OR PY_LOWER(IFNULL(first_name, '')) LIKE ?"
         )
         if q.isdigit():
             sql += " OR user_id = ?"

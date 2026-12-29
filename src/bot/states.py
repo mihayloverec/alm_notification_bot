@@ -23,6 +23,15 @@ class Broadcast(StatesGroup):
     waiting_for_button_url = State()
 
 
+class NewGreeting(StatesGroup):
+    waiting_for_recipient = State()  # выбор кнопкой, запрос поиска — текстом
+    waiting_for_photos = State()
+    waiting_for_text = State()
+    waiting_for_link = State()
+    waiting_for_date = State()
+    waiting_for_confirm = State()
+
+
 class SearchPlayers(StatesGroup):
     waiting_for_query = State()
 

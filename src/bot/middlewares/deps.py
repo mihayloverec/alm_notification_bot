@@ -8,6 +8,7 @@ from aiogram.types import TelegramObject
 
 from bot.config import Config
 from bot.repositories import (
+    GreetingsRepo,
     InquiryRecipientsRepo,
     MenuButtonsRepo,
     OrganizersRepo,
@@ -29,6 +30,7 @@ class DepsMiddleware(BaseMiddleware):
         inquiry_recipients_repo: InquiryRecipientsRepo,
         organizers_repo: OrganizersRepo,
         menu_buttons_repo: MenuButtonsRepo,
+        greetings_repo: GreetingsRepo,
     ) -> None:
         self._config = config
         self._users_repo = users_repo
@@ -37,6 +39,7 @@ class DepsMiddleware(BaseMiddleware):
         self._inquiry_recipients_repo = inquiry_recipients_repo
         self._organizers_repo = organizers_repo
         self._menu_buttons_repo = menu_buttons_repo
+        self._greetings_repo = greetings_repo
 
     async def __call__(
         self,
@@ -51,4 +54,5 @@ class DepsMiddleware(BaseMiddleware):
         data["inquiry_recipients_repo"] = self._inquiry_recipients_repo
         data["organizers_repo"] = self._organizers_repo
         data["menu_buttons_repo"] = self._menu_buttons_repo
+        data["greetings_repo"] = self._greetings_repo
         return await handler(event, data)

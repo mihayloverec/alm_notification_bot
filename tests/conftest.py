@@ -4,6 +4,7 @@ import pytest_asyncio
 
 from bot import db
 from bot.repositories import (
+    GreetingsRepo,
     InquiryRecipientsRepo,
     MenuButtonsRepo,
     OrganizersRepo,
@@ -50,3 +51,8 @@ async def organizers_repo(conn):
 @pytest_asyncio.fixture
 async def menu_buttons_repo(conn):
     return MenuButtonsRepo(conn)
+
+
+@pytest_asyncio.fixture
+async def greetings_repo(conn):
+    return GreetingsRepo(conn)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 
@@ -12,6 +13,7 @@ class Config:
     admin_ids: frozenset[int]
     db_path: str
     log_level: str
+    timezone: ZoneInfo
 
     def is_admin(self, user_id: int) -> bool:
         return user_id in self.admin_ids
@@ -37,9 +39,18 @@ def load_config() -> Config:
     db_path = os.getenv("DB_PATH", "/app/data/bot.db").strip()
     log_level = os.getenv("LOG_LEVEL", "INFO").strip().upper()
 
+    tz_name = os.getenv("TIMEZONE", "").strip() or "Asia/Ho_Chi_Minh"
+    try:
+        timezone = ZoneInfo(tz_name)
+    except (KeyError, ValueError, OSError) as e:
+        raise RuntimeError(
+            f"TIMEZONE must be an IANA name like Europe/Moscow, got {tz_name!r}"
+        ) from e
+
     return Config(
         bot_token=bot_token,
         admin_ids=admin_ids,
         db_path=db_path,
         log_level=log_level,
+        timezone=timezone,
     )
